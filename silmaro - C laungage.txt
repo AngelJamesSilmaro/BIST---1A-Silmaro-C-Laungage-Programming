@@ -1,0 +1,95 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_PLAYERS 32
+#define NAME_LENGTH 50
+
+int main() {
+    char players[MAX_PLAYERS][NAME_LENGTH];
+    char winners[MAX_PLAYERS][NAME_LENGTH];
+    int n, round = 1;
+    int i, match, choice;
+
+    printf("====================================\n");
+    printf("       CHESS TOURNAMENT BRACKET\n");
+    printf("====================================\n");
+
+    printf("\nEnter number of players (4, 8, 16, 32): ");
+    scanf("%d", &n);
+    getchar();
+
+    if (n != 4 && n != 8 && n != 16 && n != 32) {
+        printf("Invalid number of players!\n");
+        return 1;
+    }
+
+    // Enter player names
+    printf("\n--- REGISTER PLAYERS ---\n");
+
+    for (i = 0; i < n; i++) {
+        printf("Player %d name: ", i + 1);
+        fgets(players[i], NAME_LENGTH, stdin);
+        players[i][strcspn(players[i], "\n")] = '\0';
+
+        if (strlen(players[i]) == 0) {
+            sprintf(players[i], "Player %d", i + 1);
+        }
+    }
+
+    // Tournament rounds
+    while (n > 1) {
+
+        printf("\n====================================\n");
+        printf("             ROUND %d\n", round);
+        printf("====================================\n");
+
+        int totalMatches = n / 2;
+
+        for (match = 0; match < totalMatches; match++) {
+
+            printf("\nMatch %d\n", match + 1);
+            printf("----------------------------\n");
+            printf("1. %s\n", players[match * 2]);
+            printf("2. %s\n", players[match * 2 + 1]);
+
+            do {
+                printf("Enter winner (1 or 2): ");
+                scanf("%d", &choice);
+                getchar();
+
+                if (choice != 1 && choice != 2) {
+                    printf("Invalid choice! Try again.\n");
+                }
+
+            } while (choice != 1 && choice != 2);
+
+            strcpy(winners[match],
+                   players[match * 2 + choice - 1]);
+
+            printf("Winner: %s\n", winners[match]);
+        }
+
+        // Display advancing players
+        printf("\n--- ROUND %d WINNERS ---\n", round);
+
+        for (i = 0; i < totalMatches; i++) {
+            printf("%d. %s\n", i + 1, winners[i]);
+            strcpy(players[i], winners[i]);
+        }
+
+        n = totalMatches;
+        round++;
+    }
+
+    // Champion
+    printf("\n====================================\n");
+    printf("          TOURNAMENT CHAMPION\n");
+    printf("====================================\n");
+
+    printf("\n       * %s ***\n", players[0]);
+
+    printf("\nCongratulations!\n");
+    printf("====================================\n");
+
+    return 0;
+}
